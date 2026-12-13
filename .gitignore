@@ -12,3 +12,5 @@ wheels/
 # Secrets
 .env
 .env.*
+# 但模板必须提交，供他人复制
+!.env.example

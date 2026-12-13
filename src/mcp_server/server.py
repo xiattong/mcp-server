@@ -1,6 +1,8 @@
-"""MCP 服务端实现：工具与资源都注册在模块级的 mcp 实例上。
+"""MCP 服务端定义：工具与资源都注册在模块级的 mcp 实例上。
 
-这里是唯一的一份实现，根目录的 server.py / stdio_server.py 只是兼容入口。
+这里只回答“能提供什么能力”，不关心怎么传输。
+server_stdio.py / server_sse.py 各自只负责一种传输的启动方式，
+所以加工具、加资源只需要改这一个文件。
 """
 
 from mcp.server.mcpserver import MCPServer

@@ -10,11 +10,14 @@ requires-python = ">=3.13"
 dependencies = [
     "mcp[cli]>=2.3.0",
     "openai>=3.66.0",
+    "python-dotenv",
 ]
 
 [project.scripts]
 mcp-server = "mcp_server:main"
-mcp-client = "mcp_server.client:main"
+mcp-server-sse = "mcp_server.server_sse:main"
+mcp-client = "mcp_server.client_stdio:main"
+mcp-client-sse = "mcp_server.client_sse:main"
 
 [build-system]
 requires = ["uv_build>=0.13.13,<0.14.0"]
