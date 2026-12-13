@@ -5,6 +5,7 @@
 """
 
 # 工具与资源都定义在 server.py 里，这里只换传输层
+# 从同一包下的 server.py 里，把 mcp 这个名字取出来，放到当前（包的）命名空间里
 from .server import mcp
 
 

@@ -23,6 +23,12 @@ def multiply(a: int, b: int) -> int:
     return a * b
 
 
+@mcp.tool()
+def say_hello(name: str) -> str:
+    """Say hello to someone"""
+    return f"Hello, {name}!"
+
+
 @mcp.resource("greeting://{name}")
 def get_greeting(name: str) -> str:
     """Get a greeting message"""

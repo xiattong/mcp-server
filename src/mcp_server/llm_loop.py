@@ -37,7 +37,7 @@ SYSTEM_PROMPT = (
     "不要自己心算，也不要编造结果。"
 )
 
-DEFAULT_QUESTION = "帮我算一下 (123*456)+789"
+DEFAULT_QUESTION = "帮我算一下 (123*456)+789;再和xiattong说hello"
 
 
 def mcp_tools_to_openai(mcp_tools) -> list[dict]:
@@ -149,6 +149,7 @@ async def run_direct(client: Client) -> None:
     for tool_name, arguments in (
         ("add", {"a": 2, "b": 3}),
         ("multiply", {"a": 4, "b": 5}),
+        ("say_hello", {"name": "xiattong"}),
     ):
         result = await client.call_tool(tool_name, arguments)
         print(f"{tool_name}{arguments} -> {result_to_text(result)}")
