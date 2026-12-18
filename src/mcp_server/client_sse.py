@@ -1,11 +1,12 @@
 """SSE 客户端：连到已经跑起来的 SSE 服务端，再交给大模型通过工具调用使用它。
 
 与 client_stdio.py 的区别只在“怎么连”：stdio 由客户端拉起子进程，
-SSE 则连一个已经常驻的 HTTP 服务。连上之后的流程完全复用 llm_loop.py。
+SSE 则连一个已经常驻的 HTTP 服务。连上之后的流程完全复用 chat_session.py。
 
 用法（两个终端）：
     终端 A：uv run mcp-server-sse
-    终端 B：uv run mcp-client-sse "帮我算一下 (123*456)+789"
+    终端 B：uv run mcp-client-sse                  # 交互模式：一次连接，多轮提问
+            uv run mcp-client-sse "帮我算一下 (123*456)+789"  # 单次问答
             uv run mcp-client-sse --direct
 
 环境变量：
@@ -24,7 +25,8 @@ from urllib.parse import urlsplit
 from mcp import Client
 from mcp.client.sse import sse_client
 
-from .llm_loop import parse_args, run_chat, run_direct
+from .chat_session import run_client
+from .llm_loop import parse_args
 
 
 def build_url() -> str:
@@ -55,7 +57,7 @@ def ensure_reachable(url: str) -> None:
         ) from exc
 
 
-async def _run(direct: bool, question: str) -> None:
+async def _run(direct: bool, question: str | None) -> None:
     url = build_url()
     print(f"连接 SSE 服务端: {url}")
     ensure_reachable(url)
@@ -63,14 +65,11 @@ async def _run(direct: bool, question: str) -> None:
     # 注意：Client 直接传 URL 字符串会走 streamable-http，
     # SSE 必须显式把 sse_client(url) 这个 Transport 传进去
     async with Client(sse_client(url), read_timeout_seconds=15) as client:
-        if direct:
-            await run_direct(client)
-        else:
-            await run_chat(client, question)
+        await run_client(client, direct=direct, question=question)
 
 
 def main() -> None:
-    """命令行入口：`mcp-client-sse [--direct] [问题]`。"""
+    """命令行入口：`mcp-client-sse [--direct] [问题]`；无参数则进交互模式。"""
     direct, question = parse_args(sys.argv[1:])
     asyncio.run(_run(direct, question))
 

@@ -1,15 +1,17 @@
 """stdio 客户端：把服务端作为子进程拉起，再交给大模型通过工具调用真正使用它。
 
-工具调用循环等与传输无关的逻辑在 llm_loop.py 里，本文件只负责“怎么连”。
+工具调用循环等与传输无关的逻辑在 llm_loop.py / chat_session.py 里，
+本文件只负责“怎么连”。
 
 用法（PowerShell）：
-    $env:LLM_API_KEY = "sk-xxx"
-    uv run mcp-client "帮我算一下 (123*456)+789"
-    uv run mcp-client --direct          # 不接大模型，直接调工具看原始返回
+    uv run mcp-client                          # 交互模式：一次连接，多轮提问
+    uv run mcp-client "帮我算一下 (123*456)+789"  # 单次问答
+    uv run mcp-client --direct                 # 不接大模型，直接调工具看原始返回
 
     # 等价写法
-    uv run python -m mcp_server.client_stdio "帮我算一下 (123*456)+789"
+    uv run python -m mcp_server.client_stdio
 
+交互模式命令：/reset 清空上下文，/exit 或 Ctrl+C 退出。
 配置见 llm_loop.py 的模块说明（LLM_API_KEY / LLM_MODEL / LLM_BASE_URL）。
 """
 
@@ -18,7 +20,8 @@ import sys
 
 from mcp import Client, StdioServerParameters
 
-from .llm_loop import parse_args, run_chat, run_direct
+from .chat_session import run_client
+from .llm_loop import parse_args
 
 
 def build_server_params() -> StdioServerParameters:
@@ -39,16 +42,13 @@ def build_server_params() -> StdioServerParameters:
     )
 
 
-async def _run(direct: bool, question: str) -> None:
+async def _run(direct: bool, question: str | None) -> None:
     async with Client(build_server_params(), read_timeout_seconds=15) as client:
-        if direct:
-            await run_direct(client)
-        else:
-            await run_chat(client, question)
+        await run_client(client, direct=direct, question=question)
 
 
 def main() -> None:
-    """命令行入口：`mcp-client [--direct] [问题]`。"""
+    """命令行入口：`mcp-client [--direct] [问题]`；无参数则进交互模式。"""
     direct, question = parse_args(sys.argv[1:])
     asyncio.run(_run(direct, question))
 
