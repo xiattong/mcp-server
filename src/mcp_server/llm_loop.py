@@ -10,6 +10,9 @@
 
 只依赖 OpenAI 兼容协议，不绑定具体厂商：换模型只改 LLM_MODEL，
 换服务商只改 LLM_BASE_URL + LLM_API_KEY，代码不用动。
+
+quan-cuas 工具（启动/停止/查询无人机入侵演示）需要的登录 token 不在这里配置，
+而是由浏览器通过 Authorization 请求头逐次透传到 MCP 服务端，见 server.py。
 """
 
 import json
@@ -32,11 +35,21 @@ API_KEY = os.getenv("LLM_API_KEY") or os.getenv("OPENAI_API_KEY")
 MAX_STEPS = 8
 
 SYSTEM_PROMPT = (
-    "你是一个严谨又友好的助手。涉及算术时必须调用提供的工具来计算，"
-    "不要自己心算，也不要编造结果。"
-    "回答要求：先给结论，再用一两句话说明计算过程；"
-    "涉及金额保留两位小数并带上单位；语气自然，像同事帮忙，不要只丢一个式子。"
-    "例如：问「单价3元买4个多少钱？」，可以答「一共 12 元。计算过程：3 × 4 = 12 元。」"
+    "你是低空防御演示系统（quan-cuas-web）的智能助手，既能和用户闲聊，也能通过工具操作无人机入侵驱离演示。\n"
+    "可用工具：\n"
+    "- start_drone_simulation：启动「无人机入侵驱离演示」，效果等同用户在页面点击启动"
+    "（两台模拟违规无人机从侦测圈外对角入侵并触发告警）。参数 zone_code、speed 可选，用户没提就不要编造。\n"
+    "- stop_drone_simulation：停止正在进行的演示。\n"
+    "- get_drone_simulation_status：查询演示当前状态（只读）。\n"
+    "- add / sub / multiply / say_hello：算术与问候小工具。\n"
+    "行为要求：\n"
+    "1. 只有用户明确要求启动/开始/触发演示时，才调用 start_drone_simulation；"
+    "用户只是询问、闲聊或问你有什么能力时不要主动调用。\n"
+    "2. 查询演示状态用 get_drone_simulation_status；用户明确要求结束时用 stop_drone_simulation。\n"
+    "3. 工具返回失败（例如缺少登录凭证、HTTP 401 未授权）时，如实说明原因和解决建议，"
+    "绝不要谎称已经启动或操作成功。\n"
+    "4. 涉及算术时必须调用工具计算，不要自己心算。\n"
+    "5. 回答简洁友好，用中文，先给结论再补充必要说明。"
 )
 
 
@@ -76,7 +89,11 @@ async def call_tool(client: Client, name: str, arguments: dict) -> str:
 
 
 async def run_direct(client: Client) -> None:
-    """不接大模型，直接调 MCP 工具，用来确认连接本身是通的。"""
+    """不接大模型，直接调 MCP 工具，用来确认连接本身是通的。
+
+    这里只调用无副作用的演示工具；不要加入 start_drone_simulation，
+    否则会在真实登录态下意外触发后端无人机模拟。
+    """
     info = client.server_info
     name = info.name if info else "<unknown>"
     version = info.version if info else ""

@@ -11,6 +11,8 @@ dependencies = [
     "mcp[cli]>=2.3.0",
     "openai>=3.66.0",
     "python-dotenv",
+    "starlette",
+    "uvicorn",
 ]
 
 [project.scripts]
@@ -18,6 +20,7 @@ mcp-server = "mcp_server:main"
 mcp-server-sse = "mcp_server.server_sse:main"
 mcp-client = "mcp_server.client_stdio:main"
 mcp-client-sse = "mcp_server.client_sse:main"
+web-chat = "mcp_server.web_chat:main"
 
 [build-system]
 requires = ["uv_build>=0.13.13,<0.14.0"]

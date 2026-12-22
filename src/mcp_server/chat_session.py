@@ -8,6 +8,9 @@
 MCP 的协议会话不记 LLM 的对话历史，那部分由本类维护：
     await session.ask("问题")   追加一轮 user → 跑工具调用循环 → 返回最终回答
     session.reset()             清空历史，回到只有 system 提示词的状态
+
+web_chat.py 复用本类：每个 HTTP 请求新建一次 MCP 连接，把上次保存的 messages
+通过 history 传进来，跑完后取 session.messages 存回内存，实现多轮对话。
 """
 
 import asyncio
@@ -33,18 +36,29 @@ HELP = "输入问题回车发送；/reset 清空对话历史，/exit 或 Ctrl+C 
 class ChatSession:
     """一个 MCP 连接上的多轮对话会话。"""
 
-    def __init__(self, client: Client) -> None:
+    def __init__(
+        self,
+        client: Client,
+        *,
+        history: list[dict] | None = None,
+        verbose: bool = True,
+    ) -> None:
         if not API_KEY:
-            raise SystemExit(
+            raise RuntimeError(
                 "未检测到 LLM_API_KEY。PowerShell 里先执行：\n"
                 '    $env:LLM_API_KEY = "sk-xxx"\n'
                 "或者把 .env.example 复制成 .env 后填入。"
             )
         self.client = client
+        # verbose=False 时不在服务端控制台刷中间输出（web_chat 使用）
+        self.verbose = verbose
         # base_url=None 时由 SDK 使用默认端点，换服务商无需改代码
         self.llm = AsyncOpenAI(api_key=API_KEY, base_url=BASE_URL)
         # system 提示词固定在第 0 位，其后是历次问答（user / assistant / tool）
-        self.messages: list[dict] = [{"role": "system", "content": SYSTEM_PROMPT}]
+        if history:
+            self.messages: list[dict] = [dict(message) for message in history]
+        else:
+            self.messages = [{"role": "system", "content": SYSTEM_PROMPT}]
         self._openai_tools: list[dict] | None = None
 
     async def _ensure_tools(self) -> list[dict]:
@@ -52,8 +66,9 @@ class ChatSession:
         if self._openai_tools is None:
             tools = await self.client.list_tools()
             self._openai_tools = mcp_tools_to_openai(tools.tools)
-            print(f"已连接 MCP 服务端，暴露工具: {', '.join(t.name for t in tools.tools)}")
-            print(f"模型: {MODEL}  端点: {BASE_URL or '默认(api.openai.com)'}\n")
+            if self.verbose:
+                print(f"已连接 MCP 服务端，暴露工具: {', '.join(t.name for t in tools.tools)}")
+                print(f"模型: {MODEL}  端点: {BASE_URL or '默认(api.openai.com)'}\n")
         return self._openai_tools
 
     async def ask(self, question: str) -> str:
@@ -98,14 +113,17 @@ class ChatSession:
                     output = f"[参数不是合法 JSON] {tool_call.function.arguments!r}"
                     arguments = None
                 if arguments is not None:
-                    print(f"  [第{step}轮] 调用 {name}({arguments})")
+                    if self.verbose:
+                        print(f"  [第{step}轮] 调用 {name}({arguments})")
                     output = await call_tool(self.client, name, arguments)
-                    print(f"  [第{step}轮] 返回 {output}")
+                    if self.verbose:
+                        print(f"  [第{step}轮] 返回 {output}")
                 self.messages.append(
                     {"role": "tool", "tool_call_id": tool_call.id, "content": output}
                 )
 
-        print(f"已达到最大工具调用轮数 {MAX_STEPS}，放弃。")
+        if self.verbose:
+            print(f"已达到最大工具调用轮数 {MAX_STEPS}，放弃。")
         return ""
 
     def reset(self) -> None:
@@ -115,7 +133,10 @@ class ChatSession:
 
 async def run_interactive(client: Client) -> None:
     """交互模式：一个连接 + 一个 ChatSession，在终端里连续多轮提问。"""
-    session = ChatSession(client)
+    try:
+        session = ChatSession(client)
+    except RuntimeError as exc:
+        raise SystemExit(str(exc)) from exc
     print(HELP + "\n")
     while True:
         try:
@@ -148,7 +169,10 @@ async def run_client(client: Client, *, direct: bool, question: str | None) -> N
     if direct:
         await run_direct(client)
     elif question:
-        session = ChatSession(client)
+        try:
+            session = ChatSession(client)
+        except RuntimeError as exc:
+            raise SystemExit(str(exc)) from exc
         print(f"回答: {await session.ask(question)}")
     else:
         await run_interactive(client)
