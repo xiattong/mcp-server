@@ -18,6 +18,12 @@ def add(a: float, b: float) -> float:
 
 
 @mcp.tool()
+def sub(a: float, b: float) -> float:
+    """Subtract two numbers together (supports decimals)"""
+    return a - b
+
+
+@mcp.tool()
 def multiply(a: float, b: float) -> float:
     """Multiply two numbers together (supports decimals)"""
     return a * b
