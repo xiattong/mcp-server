@@ -12,14 +12,14 @@ mcp = MCPServer("mcpserver-demo")
 
 
 @mcp.tool()
-def add(a: int, b: int) -> int:
-    """Add two numbers together"""
+def add(a: float, b: float) -> float:
+    """Add two numbers together (supports decimals)"""
     return a + b
 
 
 @mcp.tool()
-def multiply(a: int, b: int) -> int:
-    """Multiply two numbers together"""
+def multiply(a: float, b: float) -> float:
+    """Multiply two numbers together (supports decimals)"""
     return a * b
 
 
