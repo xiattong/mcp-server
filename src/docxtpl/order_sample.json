@@ -1,0 +1,132 @@
+{
+  "orderNo": "WO-DK-20261228-001",
+  "title": "110kV 东郊线低空无人机巡检工单",
+  "status": "已完成",
+  "priority": "高",
+  "issuedAt": "2026-12-28T08:30:00+08:00",
+  "deadline": "2026-12-28T18:00:00+08:00",
+  "department": "低空巡检作业中心",
+  "customer": {
+    "name": "国网东郊供电公司运维检修部",
+    "contact": "陈志远",
+    "phone": "138-0000-0000"
+  },
+  "site": {
+    "name": "东郊线 12#—28# 杆塔段",
+    "address": "福建省泉州市丰泽区东郊路沿线",
+    "center": {
+      "lng": 118.6757,
+      "lat": 24.8741
+    },
+    "riskLevel": "B（中风险）"
+  },
+  "flight": {
+    "startAt": "2026-12-28T09:10:00+08:00",
+    "endAt": "2026-12-28T09:52:00+08:00",
+    "durationMin": 42,
+    "distanceKm": 6.8,
+    "maxAltitudeM": 85,
+    "sorties": 3,
+    "dataGB": 12.6
+  },
+  "aircraft": {
+    "model": "M350 RTK",
+    "sn": "1581F5FKD24A90012",
+    "payload": "H20T 双光云台"
+  },
+  "crew": [
+    {
+      "name": "林翔",
+      "role": "飞手",
+      "licenseNo": "CAAC-FPV-2024-0813"
+    },
+    {
+      "name": "周雨桐",
+      "role": "安全员",
+      "licenseNo": "CAAC-FPV-2024-0926"
+    },
+    {
+      "name": "王嘉禾",
+      "role": "数据处理员",
+      "licenseNo": "无（地面保障）"
+    }
+  ],
+  "tasks": [
+    {
+      "seq": 1,
+      "waypoint": "12# 杆塔",
+      "item": "绝缘子串可见光巡查",
+      "result": "正常",
+      "photos": 36,
+      "remark": "绝缘子无破损、无放电痕迹"
+    },
+    {
+      "seq": 2,
+      "waypoint": "13#—15# 档距",
+      "item": "导线与金具红外测温",
+      "result": "正常",
+      "photos": 42,
+      "remark": "最高温度 41.2℃，无异常温升"
+    },
+    {
+      "seq": 3,
+      "waypoint": "16#—18# 通道",
+      "item": "线路通道树障排查",
+      "result": "发现缺陷",
+      "photos": 28,
+      "remark": "18# 杆塔附近桉树净空距离不足"
+    },
+    {
+      "seq": 4,
+      "waypoint": "19#—22# 杆塔",
+      "item": "杆塔基础与拉线检查",
+      "result": "正常",
+      "photos": 45,
+      "remark": "基础无沉降，拉线无松动"
+    },
+    {
+      "seq": 5,
+      "waypoint": "23#—28# 档距",
+      "item": "防鸟装置与标识牌检查",
+      "result": "发现缺陷",
+      "photos": 33,
+      "remark": "25# 杆塔防鸟刺缺失 1 组"
+    },
+    {
+      "seq": 6,
+      "waypoint": "全线",
+      "item": "通道异物与施工点排查",
+      "result": "正常",
+      "photos": 30,
+      "remark": "未发现违建、吊装等外破隐患"
+    }
+  ],
+  "findings": [
+    {
+      "seq": 1,
+      "level": "一般缺陷",
+      "location": "18# 杆塔小号侧 15m 通道",
+      "description": "桉树枝叶与导线净空距离约 2.1m，低于 3.0m 安全距离要求",
+      "action": "建议 7 日内完成通道清理并复飞确认",
+      "photos": 4
+    },
+    {
+      "seq": 2,
+      "level": "一般缺陷",
+      "location": "25# 杆塔横担",
+      "description": "防鸟刺缺失 1 组，存在鸟类筑巢风险",
+      "action": "建议下次停电检修窗口补齐防鸟刺",
+      "photos": 3
+    }
+  ],
+  "summary": {
+    "towerCount": 17,
+    "photoCount": 214,
+    "normalCount": 4,
+    "defectCount": 2,
+    "conclusion": "本段线路总体运行状态良好，共发现 2 处一般缺陷，无紧急缺陷，可按计划消缺。"
+  },
+  "preparedBy": "林翔",
+  "reviewedBy": "周雨桐",
+  "reportDate": "2026-12-28"
+}

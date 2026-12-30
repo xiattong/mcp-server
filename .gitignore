@@ -6,6 +6,9 @@ dist/
 wheels/
 *.egg-info
 
+# Demo 导出文件
+output/
+
 # Virtual environments
 .venv
 
