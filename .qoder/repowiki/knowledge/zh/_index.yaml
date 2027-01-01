@@ -1,0 +1,31 @@
+# 知识卡导出索引文件
+schema_version: 1
+locale: zh-CN
+branch: master
+nodes_managed: true
+exported_at: "2026-12-30T13:04:44Z"
+modules:
+    "":
+        dir_name: mcp-server
+        title: mcp-server
+        scope: []
+        source_files: []
+        children:
+            - 84355357-1109-4e5a-ac19-8db1ace3f2ac
+        depends_on: []
+        related_to: []
+    84355357-1109-4e5a-ac19-8db1ace3f2ac:
+        dir_name: MCP Server 项目根与文档
+        title: MCP Server 项目根与文档
+        scope:
+            - .gitignore
+            - pyproject.toml
+            - uv.lock
+            - docs/
+            - .env.example
+            - .python-version
+            - README.md
+        source_files: []
+        children: []
+        depends_on: []
+        related_to: []

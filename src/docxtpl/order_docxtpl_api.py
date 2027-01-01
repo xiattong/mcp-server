@@ -18,10 +18,16 @@
 环境变量：
     DOCXTPL_API_HOST             可选，监听地址，默认 127.0.0.1
     DOCXTPL_API_PORT             可选，监听端口，默认 8003
-    DOCXTPL_API_MAX_CONCURRENCY  可选，同时渲染的最大请求数，默认 2（渲染与转 PDF 都是 CPU 密集操作）
+    DOCXTPL_API_MAX_CONCURRENCY  可选，同时渲染的最大请求数，默认 2（绘图、渲染与转 PDF 都是 CPU 密集操作）
+    DOCXTPL_PHOTO_ROOTS          可选，工单现场照片允许读取的本地目录白名单（分号或逗号分隔）；
+                                 不配置则 sitePhotos 只能用 http(s) 地址
     SOFFICE_PATH                 可选，LibreOffice 的 soffice 可执行文件路径（导出 pdf 用）
 
 注意：模板固定使用 src/docxtpl/order_template_docxtpl.docx，请求体不能指定任意模板路径。
+报表中的图表（任务照片柱状图 / 结果占比饼图 / 飞行高度速度折线图）由 matplotlib 在渲染节点生成，
+工单 JSON 缺少对应数据（如 flight.telemetry 少于 2 个点）时该图自动跳过，不影响导出。
+工单 JSON 的 sitePhotos 为现场照片列表（url + caption + takenAt），照片逐张内嵌到「七、现场照片」；
+单张照片拉不到不会让请求失败，响应头 X-Photo-Failures 给出失败数量（0 表示全部插入或本来就没传照片）。
 """
 
 import asyncio
@@ -50,6 +56,7 @@ from order_docxtpl import (  # noqa: E402
     SUPPORTED_FORMATS,
     export_order_report,
     find_soffice,
+    photo_roots,
     prepare_order,
 )
 
@@ -84,7 +91,7 @@ def _soffice_status() -> tuple[str | None, bool]:
 
 
 async def health(_: Request) -> JSONResponse:
-    """健康检查：同时暴露模板与 LibreOffice 状态，方便排查。"""
+    """健康检查：同时暴露模板、LibreOffice 与本地照片白名单状态，方便排查。"""
     soffice_path, soffice_available = _soffice_status()
     return JSONResponse(
         {
@@ -95,6 +102,8 @@ async def health(_: Request) -> JSONResponse:
             "soffice_path": soffice_path,
             "soffice_available": soffice_available,
             "supported_formats": list(SUPPORTED_FORMATS),
+            # 为空时 sitePhotos 只接受 http(s)，调用方可据此判断本地路径照片会不会被拒
+            "photo_roots": [str(root) for root in photo_roots()],
         }
     )
 
@@ -150,8 +159,8 @@ async def render_order(request: Request) -> Response:
     output_path = Path(temp_dir) / f"{uuid4().hex}.{output_format}"
     try:
         async with _render_semaphore:
-            # export_order_report 是同步阻塞函数（docxtpl 渲染 + LibreOffice 子进程），放到线程池避免卡住事件循环
-            await asyncio.to_thread(
+            # export_order_report 是同步阻塞函数（docxtpl 渲染 + 照片拉取 + LibreOffice 子进程），放到线程池避免卡住事件循环
+            state = await asyncio.to_thread(
                 export_order_report,
                 prepared_order,
                 output_path,
@@ -159,6 +168,7 @@ async def render_order(request: Request) -> Response:
                 output_format=output_format,
             )
         content = output_path.read_bytes()
+        photo_failures = len(state.get("photo_errors") or [])
     except (Exception, BaseExceptionGroup, SystemExit) as exc:
         return JSONResponse(
             {
@@ -177,6 +187,8 @@ async def render_order(request: Request) -> Response:
             f"filename*=UTF-8''{quote(download_name)}"
         ),
         "Content-Length": str(len(content)),
+        # 照片加载失败时报表仍正常返回，Java 侧可选读该头告警，避开解析文档内容
+        "X-Photo-Failures": str(photo_failures),
     }
     return Response(content=content, media_type=MEDIA_TYPES[output_format], headers=headers)
 

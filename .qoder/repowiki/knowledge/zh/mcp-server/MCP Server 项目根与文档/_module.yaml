@@ -1,0 +1,14 @@
+schema_version: 1
+module_path: 84355357-1109-4e5a-ac19-8db1ace3f2ac
+title: MCP Server 项目根与文档
+scope:
+    - .gitignore
+    - pyproject.toml
+    - uv.lock
+    - docs/
+    - .env.example
+    - .python-version
+    - README.md
+source_files: []
+depends_on: []
+related_to: []

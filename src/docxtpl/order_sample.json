@@ -27,7 +27,20 @@
     "distanceKm": 6.8,
     "maxAltitudeM": 85,
     "sorties": 3,
-    "dataGB": 12.6
+    "dataGB": 12.6,
+    "telemetry": [
+      {"time": "09:12", "altitudeM": 45, "speedMs": 6.2},
+      {"time": "09:16", "altitudeM": 78, "speedMs": 8.5},
+      {"time": "09:20", "altitudeM": 85, "speedMs": 9.1},
+      {"time": "09:24", "altitudeM": 70, "speedMs": 7.8},
+      {"time": "09:28", "altitudeM": 62, "speedMs": 6.9},
+      {"time": "09:32", "altitudeM": 80, "speedMs": 8.8},
+      {"time": "09:36", "altitudeM": 75, "speedMs": 7.4},
+      {"time": "09:40", "altitudeM": 68, "speedMs": 6.5},
+      {"time": "09:44", "altitudeM": 83, "speedMs": 8.9},
+      {"time": "09:48", "altitudeM": 55, "speedMs": 6.0},
+      {"time": "09:52", "altitudeM": 15, "speedMs": 3.2}
+    ]
   },
   "aircraft": {
     "model": "M350 RTK",
@@ -117,6 +130,23 @@
       "description": "防鸟刺缺失 1 组，存在鸟类筑巢风险",
       "action": "建议下次停电检修窗口补齐防鸟刺",
       "photos": 3
+    }
+  ],
+  "sitePhotos": [
+    {
+      "url": "D:\\document\\其他文档\\素材\\20240914014713.jpg",
+      "caption": "18# 杆塔小号侧通道树障",
+      "takenAt": "2026-12-28T09:24:00+08:00"
+    },
+    {
+      "url": "D:\\document\\其他文档\\素材\\20240914014733.jpg",
+      "caption": "25# 杆塔横担防鸟刺缺失",
+      "takenAt": "2026-12-28T09:41:00+08:00"
+    },
+    {
+      "url": "D:\\document\\其他文档\\素材\\20240914014745.jpg",
+      "caption": "31# 杆塔基础与拉线",
+      "takenAt": "2026-12-28T10:06:00+08:00"
     }
   ],
   "summary": {
