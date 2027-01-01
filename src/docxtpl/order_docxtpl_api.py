@@ -206,7 +206,7 @@ def create_app() -> Starlette:
 def main() -> None:
     """脚本入口：`uv run python src/docxtpl/order_docxtpl_api.py`。"""
     host = os.getenv("DOCXTPL_API_HOST", "127.0.0.1")
-    port = int(os.getenv("DOCXTPL_API_PORT", "8003"))
+    port = int(os.getenv("DOCXTPL_API_PORT", "18003"))
     print(f"工单报表接口（docxtpl）已启动：http://{host}:{port}（POST /render-order，GET /health；Ctrl+C 停止）", flush=True)
     uvicorn.run(create_app(), host=host, port=port)
 
